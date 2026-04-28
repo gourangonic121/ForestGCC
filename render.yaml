@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: wokha-conflict-portal
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: wokha-conflict-db
+          property: connectionString
+
+databases:
+  - name: wokha-conflict-db
+    databaseName: wokha_conflict
+    plan: free
+    region: singapore

@@ -1,0 +1,169 @@
+@model DashboardViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Dashboard";
+    var mapReports = Model.Reports.Select(report => new
+    {
+        report.Id,
+        report.LocationName,
+        report.Latitude,
+        report.Longitude,
+        IncidentType = report.IncidentType.ToString(),
+        Severity = report.Severity.ToString(),
+        Status = report.Status.ToString(),
+        report.ElephantCount,
+        ReportedAt = report.ReportedAt.ToString("dd MMM yyyy, hh:mm tt")
+    });
+}
+
+<section class="summary-grid" id="dashboard">
+    <article>
+        <span>Total reports</span>
+        <strong>@Model.TotalReports</strong>
+    </article>
+    <article>
+        <span>Active cases</span>
+        <strong>@Model.ActiveReports</strong>
+    </article>
+    <article>
+        <span>High risk</span>
+        <strong>@Model.HighRiskReports</strong>
+    </article>
+    <article>
+        <span>Elephants logged</span>
+        <strong>@Model.ElephantsTracked</strong>
+    </article>
+</section>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert">@message</div>
+}
+
+<section class="workspace">
+    <div class="map-panel">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Live geography</p>
+                <h2>Movement and incident map</h2>
+            </div>
+            <span class="status-pill">@Model.ActiveReports active</span>
+        </div>
+        <div id="wokha-map" data-reports='@JsonSerializer.Serialize(mapReports)'></div>
+    </div>
+
+    <aside class="entry-panel" id="report">
+        <div class="section-heading compact">
+            <div>
+                <p class="eyebrow">Field entry</p>
+                <h2>Add conflict report</h2>
+            </div>
+        </div>
+
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="validation"></div>
+            <label>
+                Location name
+                <input asp-for="NewReport.LocationName" placeholder="Village, beat, landmark" />
+                <span asp-validation-for="NewReport.LocationName"></span>
+            </label>
+
+            <div class="two-column">
+                <label>
+                    Latitude
+                    <input asp-for="NewReport.Latitude" type="number" step="0.000001" />
+                </label>
+                <label>
+                    Longitude
+                    <input asp-for="NewReport.Longitude" type="number" step="0.000001" />
+                </label>
+            </div>
+
+            <div class="two-column">
+                <label>
+                    Incident
+                    <select asp-for="NewReport.IncidentType" asp-items="Html.GetEnumSelectList<IncidentType>()"></select>
+                </label>
+                <label>
+                    Severity
+                    <select asp-for="NewReport.Severity" asp-items="Html.GetEnumSelectList<SeverityLevel>()"></select>
+                </label>
+            </div>
+
+            <div class="two-column">
+                <label>
+                    Status
+                    <select asp-for="NewReport.Status" asp-items="Html.GetEnumSelectList<ResponseStatus>()"></select>
+                </label>
+                <label>
+                    Reported at
+                    <input asp-for="NewReport.ReportedAt" type="datetime-local" />
+                </label>
+            </div>
+
+            <div class="two-column">
+                <label>
+                    Elephant count
+                    <input asp-for="NewReport.ElephantCount" type="number" min="0" />
+                </label>
+                <label>
+                    Crop area ha
+                    <input asp-for="NewReport.CropAreaAffectedHectares" type="number" min="0" step="0.01" />
+                </label>
+            </div>
+
+            <label>
+                Reported by
+                <input asp-for="NewReport.ReportedBy" placeholder="Village council, guard, resident" />
+            </label>
+
+            <label>
+                Response team
+                <input asp-for="NewReport.ResponseTeam" placeholder="Patrol, rescue, compensation team" />
+            </label>
+
+            <label>
+                Notes
+                <textarea asp-for="NewReport.Notes" rows="4" placeholder="Movement direction, damage, injuries, action taken"></textarea>
+            </label>
+
+            <button type="submit">Save report</button>
+        </form>
+    </aside>
+</section>
+
+<section class="records" id="records">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">Operations log</p>
+            <h2>Recent field records</h2>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Location</th>
+                    <th>Incident</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Elephants</th>
+                    <th>Reported</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var report in Model.Reports)
+                {
+                    <tr>
+                        <td>@report.LocationName</td>
+                        <td>@report.IncidentType</td>
+                        <td><span class="badge @report.Severity.ToString().ToLowerInvariant()">@report.Severity</span></td>
+                        <td>@report.Status</td>
+                        <td>@report.ElephantCount</td>
+                        <td>@report.ReportedAt.ToString("dd MMM yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
